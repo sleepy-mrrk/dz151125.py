@@ -1,0 +1,28 @@
+import telebot
+from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
+
+TELEGRAM_TOKEN = ''
+
+bot = telebot.TeleBot("")
+
+def gen_markup():
+    markup = InlineKeyboardMarkup()
+    markup.row_width = 2
+    markup.add(
+        InlineKeyboardButton("hi", callback_data="cb_hi"),
+        InlineKeyboardButton("bye", callback_data="cb_bye")
+    )
+    return markup
+
+@bot.callback_query_handler(func=lambda call: True)
+def callback_query(call):
+    if call.data == "cb_hi":
+        bot.answer_callback_query(call.id, "hi")
+    elif call.data == "cb_bye":
+        bot.answer_callback_query(call.id, "bye")
+
+@bot.message_handler(func=lambda message: True)
+def message_handler(message):
+    bot.send_message(message.chat.id, "hi/bye?", reply_markup=gen_markup())
+
+bot.infinity_polling()
